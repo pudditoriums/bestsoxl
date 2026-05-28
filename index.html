@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SOXL 반도체 3배 레버리지 ETF 실시간 트래킹 및 기술적 분석 대시보드. 최적의 매수/매도 시기를 찾아보세요.">
+  <meta name="theme-color" content="#060a14">
+  <title>Gordon's 나는야 쏙쓸될거야 | SOXL ETF 트래킹</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="index.css">
+
+  <!-- Lightweight Charts -->
+  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+
+  <!-- Top Accent Line -->
+  <div class="top-line"></div>
+
+  <div class="container">
+
+    <!-- ===== LIVE TICKER ===== -->
+    <section class="live-ticker" id="live-ticker">
+      <div class="live-ticker__header">
+        <span class="live-ticker__dot"></span>
+        <span class="live-ticker__label">SOXL 실시간 시세</span>
+        <span class="live-ticker__update" id="ticker-update-time">업데이트 대기중...</span>
+      </div>
+      <div class="live-ticker__widget">
+        <div class="tradingview-widget-container">
+          <div class="tradingview-widget-container__widget"></div>
+          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
+          {
+            "symbol": "AMEX:SOXL",
+            "width": "100%",
+            "height": 130,
+            "locale": "kr",
+            "dateRange": "1D",
+            "colorTheme": "dark",
+            "isTransparent": true,
+            "autosize": false,
+            "largeChartUrl": ""
+          }
+          </script>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HEADER ===== -->
+    <header class="header" id="header">
+      <div class="header__author">Made by <span class="header__author-name">GordonJH</span></div>
+      <div class="header__chip-icon">🔬</div>
+      <h1 class="header__title">Gordon's 나는야 쏙쓸될거야</h1>
+      <p class="header__subtitle">
+        <span class="header__live-dot" id="live-dot"></span>
+        SOXL ETF 실시간 트래킹 대시보드
+      </p>
+      <div class="header__badge" id="data-source-badge">
+        <span class="data-source__dot data-source__dot--demo" id="source-dot"></span>
+        <span id="source-label">DEMO 데이터</span>
+      </div>
+    </header>
+
+    <!-- ===== STATS GRID ===== -->
+    <section class="stats-grid" id="stats-grid">
+      <div class="stat-card" id="stat-price">
+        <div class="stat-card__label">
+          <span class="stat-card__label-icon">💰</span> 현재가
+        </div>
+        <div class="stat-card__value" id="stat-price-value">$--</div>
+        <div class="stat-card__change" id="stat-price-change">--</div>
+      </div>
+
+      <div class="stat-card" id="stat-change">
+        <div class="stat-card__label">
+          <span class="stat-card__label-icon">📊</span> 일간 변동률
+        </div>
+        <div class="stat-card__value" id="stat-change-value">--%</div>
+        <div class="stat-card__change" id="stat-change-detail">--</div>
+      </div>
+
+      <div class="stat-card" id="stat-volume">
+        <div class="stat-card__label">
+          <span class="stat-card__label-icon">📈</span> 거래량
+        </div>
+        <div class="stat-card__value" id="stat-volume-value">--</div>
+        <div class="stat-card__change" id="stat-volume-avg">평균 대비 --</div>
+      </div>
+
+      <div class="stat-card" id="stat-range">
+        <div class="stat-card__label">
+          <span class="stat-card__label-icon">🎯</span> 52주 범위
+        </div>
+        <div class="stat-card__value" id="stat-range-value">-- ~ --</div>
+        <div class="stat-card__change" id="stat-range-position">--</div>
+      </div>
+    </section>
+
+    <!-- ===== CHART ===== -->
+    <section class="chart-section" id="chart-section">
+      <div class="chart-section__header">
+        <h2 class="chart-section__title">📊 SOXL 캔들스틱 차트</h2>
+        <div class="chart-section__period-btns" id="period-btns">
+          <button class="period-btn" data-period="30">1M</button>
+          <button class="period-btn" data-period="90">3M</button>
+          <button class="period-btn period-btn--active" data-period="180">6M</button>
+          <button class="period-btn" data-period="365">1Y</button>
+          <button class="period-btn" data-period="all">전체</button>
+        </div>
+      </div>
+
+      <div class="chart-container" id="chart-container">
+        <div id="main-chart"></div>
+        <!-- Loading overlay -->
+        <div class="loading-overlay" id="chart-loading">
+          <div class="loading-spinner"></div>
+          <div class="loading-text">차트 데이터 로딩 중...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ACTION BUTTONS ===== -->
+    <section class="actions-section" id="actions-section">
+      <div class="actions-grid">
+        <button class="action-btn action-btn--buy" id="btn-buy" onclick="App.handleBuyAnalysis()">
+          <span class="action-btn__icon">🔍</span>
+          <span class="action-btn__title">최적의 매수시기</span>
+          <span class="action-btn__desc">RSI, MACD, 이동평균 기반 단기/장기 매수 분석</span>
+        </button>
+
+        <button class="action-btn action-btn--sell" id="btn-sell" onclick="App.handleSellAnalysis()">
+          <span class="action-btn__icon">📈</span>
+          <span class="action-btn__title">최적의 매도시기</span>
+          <span class="action-btn__desc">과매수 구간, 추세 전환 기반 매도 타이밍 분석</span>
+        </button>
+
+        <button class="action-btn action-btn--history" id="btn-history" onclick="App.handleHistoryEvents()">
+          <span class="action-btn__icon">⏰</span>
+          <span class="action-btn__title">과거의 쏙쓸</span>
+          <span class="action-btn__desc">10% 이상 폭락·폭등 역사적 이벤트 탐색</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== RESULTS PANEL ===== -->
+    <section class="results-section" id="results-section">
+      <div class="results-card" id="results-card">
+        <div class="results__header">
+          <h3 class="results__title" id="results-title">분석 결과</h3>
+          <button class="results__close-btn" id="results-close" onclick="App.closeResults()">✕</button>
+        </div>
+        <div id="results-content">
+          <!-- Dynamic content will be inserted here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer" id="footer">
+      <p class="footer__text">
+        🔬 Gordon's 나는야 쏙쓸될거야 | SOXL ETF 트래킹 대시보드<br>
+        데이터 제공: <a href="https://www.alphavantage.co/" target="_blank" rel="noopener" class="footer__link">Alpha Vantage</a>
+        &nbsp;|&nbsp; 차트: <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener" class="footer__link">TradingView Lightweight Charts</a>
+      </p>
+      <p class="footer__disclaimer">
+        ⚠️ 본 대시보드는 투자 조언을 제공하지 않습니다. 모든 투자 결정은 본인의 판단과 책임하에 이루어져야 합니다.
+        기술적 분석은 참고 자료이며, 실제 시장 상황은 다를 수 있습니다.
+      </p>
+    </footer>
+
+  </div>
+
+  <!-- ===== API KEY MODAL ===== -->
+  <div class="modal-overlay" id="api-modal">
+    <div class="modal">
+      <h3 class="modal__title">⚙️ API 설정</h3>
+      <p class="modal__desc">
+        실시간 데이터를 사용하려면 Alpha Vantage 무료 API 키를 입력하세요.
+        <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener" class="footer__link">무료 키 발급받기 →</a>
+      </p>
+      <div class="modal__input-group">
+        <label class="modal__label" for="api-key-input">API Key</label>
+        <input type="text" class="modal__input" id="api-key-input" placeholder="Alpha Vantage API 키를 입력하세요..." autocomplete="off">
+      </div>
+      <div class="modal__actions">
+        <button class="modal__btn modal__btn--secondary" onclick="App.closeApiModal()">취소</button>
+        <button class="modal__btn modal__btn--primary" onclick="App.saveApiKey()">저장 및 적용</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SETTINGS BUTTON ===== -->
+  <button class="settings-btn" id="settings-btn" onclick="App.openApiModal()" title="API 설정">
+    ⚙️
+  </button>
+
+  <!-- ===== TOAST NOTIFICATION ===== -->
+  <div class="toast" id="toast">
+    <span id="toast-icon">ℹ️</span>
+    <span id="toast-message"></span>
+  </div>
+
+  <!-- Scripts -->
+  <script src="api.js"></script>
+  <script src="analysis.js"></script>
+  <script src="history.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
